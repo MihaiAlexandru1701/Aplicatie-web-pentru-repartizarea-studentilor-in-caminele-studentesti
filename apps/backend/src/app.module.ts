@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common'
 import { JwtModule } from '@nestjs/jwt'
 import { AuthModule } from './auth/auth.module'
 import { UsersModule } from './users/users.module'
+import { StudentModule } from './student/student.module'
+import { PublicModule } from './public/public.module'
+import { ManagerModule } from './manager/manager.module'
 
 @Module({
   imports: [
@@ -12,6 +15,9 @@ import { UsersModule } from './users/users.module'
     }),
     UsersModule,
     AuthModule,
+    StudentModule,
+    PublicModule,
+    ManagerModule,
   ],
 })
 export class AppModule {}

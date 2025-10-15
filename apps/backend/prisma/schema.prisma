@@ -10,14 +10,101 @@ datasource db {
 enum Role {
   student
   admin
+  manager
 }
 
+enum Faculty {
+  AC
+  ETTI
+}
+
+enum StudyLevel {
+  Y1
+  Y2
+  Y3
+  Y4
+  M1
+  M2
+  PhD
+}
+
+enum Gender {
+  male
+  female
+}
+
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
+  id        String     @id @default(cuid())
+  email     String     @unique
   password  String
   name      String
+  firstName String
+  lastName  String
+  faculty   Faculty
+  year      StudyLevel
+  gpa       Float      @default(0)
   role      Role
+  gender   Gender   @default(male)
+
+
+  allocations Allocation[]
+  preference  Preference?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Dorm {
+  id   String @id @default(cuid())
+  name String @unique
+
+  rooms       Room[]
+  preferredBy Preference[] @relation("PreferredDorm")
+}
+
+model Room {
+  id     String @id @default(cuid())
+  dormId String
+  dorm   Dorm   @relation(fields: [dormId], references: [id])
+  number String
+
+  allocations Allocation[]
+  preferredBy Preference[] @relation("PreferredRoom")
+
+  @@unique([dormId, number]) // ⬅️ UNIC: un număr de cameră poate exista o singură dată per cămin
+}
+
+enum AllocationStatus {
+  assigned
+  declined
+  expired
+}
+
+model Allocation {
+  id        String           @id @default(cuid())
+  studentId String
+  student   User             @relation(fields: [studentId], references: [id])
+  roomId    String
+  room      Room             @relation(fields: [roomId], references: [id])
+  status    AllocationStatus @default(assigned)
+  createdAt DateTime         @default(now())
+}
+
+model Preference {
+  id        String @id @default(cuid())
+  studentId String @unique
+  student   User   @relation(fields: [studentId], references: [id])
+
+  desiredDormId String?
+  desiredDorm   Dorm?   @relation("PreferredDorm", fields: [desiredDormId], references: [id])
+
+  desiredFloor  Int?
+  desiredRoomId String?
+  desiredRoom   Room?   @relation("PreferredRoom", fields: [desiredRoomId], references: [id])
+
+  roommateEmails String[] @default([])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

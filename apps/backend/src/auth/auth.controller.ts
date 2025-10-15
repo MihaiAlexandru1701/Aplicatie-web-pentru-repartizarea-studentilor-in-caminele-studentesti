@@ -1,32 +1,26 @@
-import { Body, Controller, Get, Post, Res } from '@nestjs/common'
+import { Controller, Post, Body, Get, UseGuards, Req } from '@nestjs/common'
 import { AuthService } from './auth.service'
+import { RegisterDto } from './dto/register.dto'
 import { LoginDto } from './dto/login.dto'
-import { Response } from 'express'
+import { AuthGuard } from '@nestjs/passport'
 
 @Controller('auth')
 export class AuthController {
-  constructor(private auth: AuthService) {}
+  constructor(private readonly auth: AuthService) {}
 
-  @Post('login')
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
-    const { access_token, user } = await this.auth.login(dto.email, dto.password)
-    res.cookie('token', access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    })
-    return { user }
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.auth.register(dto)
   }
 
-  @Post('logout')
-  async logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie('token')
-    return { ok: true }
+  @Post('login')
+  login(@Body() dto: LoginDto) {
+    return this.auth.login(dto.email, dto.password)
   }
 
   @Get('me')
-  me() {
-    return { ok: true }
+  @UseGuards(AuthGuard('jwt'))
+  me(@Req() req: any) {
+    return this.auth.me(req.user.sub)
   }
 }
